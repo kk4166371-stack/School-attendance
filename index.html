@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>School Attendance Register</title>
+<meta name="theme-color" content="#1B2430" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #1B2430;
+    color: #F5EFDF;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+  #root { min-height: 100vh; width: 100%; display: flex; justify-content: center; }
+  .wrap { width: min(480px, 100%); padding: 22px 16px 40px; box-sizing: border-box; }
+  button { font-family: inherit; cursor: pointer; }
+  input { font-family: inherit; }
+  .brand-label { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: #B8935A; margin-bottom: 2px; }
+  .brand-title { font-family: Georgia, 'Times New Roman', serif; font-size: 28px; font-weight: 700; color: #F5EFDF; }
+  .header-row { margin-bottom: 4px; display: flex; justify-content: space-between; align-items: flex-start; width: 100%; }
+  .lock-btn { background: #232E3F; border: 1px solid #3A4356; border-radius: 50%; width: 38px; height: 38px; color: #B8935A; font-size: 16px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+  .tab-btn { flex: 1; padding: 10px 6px; border-radius: 8px 8px 0 0; border: 1px solid #3A4356; background: #1F2836; color: #8B93A7; font-weight: 500; font-size: 13px; }
+  .tab-btn.active { background: #232E3F; color: #F5EFDF; font-weight: 700; border-bottom: 3px solid #B8935A; }
+  .tab-count { font-size: 10px; color: #6E7690; margin-top: 2px; }
+  .subtabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .subtab-btn { background: transparent; color: #B8935A; border: 1px solid #B8935A; border-radius: 20px; padding: 5px 14px; font-size: 12px; font-weight: 700; }
+  .subtab-btn.active { background: #B8935A; color: #1B2430; }
+  .card { background: #232E3F; border: 1px solid #3A4356; border-radius: 10px; overflow: hidden; }
+  .card-pad { background: #232E3F; border: 1px solid #3A4356; border-radius: 10px; padding: 14px; }
+  .row { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #2C374A; }
+  .row:last-child { border-bottom: none; }
+  .row-name { font-weight: 600; font-size: 14px; }
+  .row-extra { font-size: 11px; color: #8B93A7; }
+  .status-btn { width: 34px; height: 34px; border-radius: 50%; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; background: transparent; }
+  .inputf { width: 100%; box-sizing: border-box; background: #1B2430; border: 1px solid #3A4356; border-radius: 8px; padding: 10px 12px; color: #F5EFDF; font-size: 13px; margin-top: 8px; }
+  .inputf:first-child { margin-top: 0; }
+  .primary-btn { width: 100%; background: #B8935A; color: #1B2430; border: none; border-radius: 8px; padding: 10px 0; font-size: 13px; font-weight: 700; margin-top: 10px; }
+  .primary-btn:disabled { background: #3A4356; color: #6E7690; }
+  .empty { text-align: center; padding: 36px 20px; color: #8B93A7; background: #232E3F; border: 1px dashed #3A4356; border-radius: 10px; }
+  .datebar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; background: #232E3F; border: 1px solid #3A4356; border-radius: 10px; padding: 10px 12px; }
+  .datebar input { background: transparent; color: #F5EFDF; border: none; font-size: 14px; }
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .summary-card { border-radius: 10px; padding: 14px 12px; text-align: center; }
+  .summary-val { font-size: 24px; font-weight: 800; }
+  .summary-label { font-size: 11px; color: #8B93A7; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .list-item { width: 100%; text-align: left; background: transparent; border: none; padding: 14px; color: #F5EFDF; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2C374A; }
+  .list-item:last-child { border-bottom: none; }
+  .checkin-card { background: #232E3F; border: 1px solid #3A4356; border-radius: 10px; padding: 20px; text-align: center; }
+  .status-choice { flex: 1; padding: 12px 0; border-radius: 8px; font-weight: 700; font-size: 13px; background: transparent; }
+  .link-btn { background: transparent; border: none; color: #8B93A7; font-size: 12px; text-decoration: underline; }
+  .exit-btn { background: transparent; color: #8B93A7; border: 1px solid #3A4356; border-radius: 8px; padding: 6px 12px; font-size: 12px; }
+  .remove-btn { background: transparent; color: #C1584B; border: 1px solid #C1584B66; border-radius: 6px; padding: 5px 10px; font-size: 11px; }
+  .error-banner { background: #C1584B22; border: 1px solid #C1584B66; color: #F0B4AC; border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var CATEGORIES = [
+    { key: "students", label: "Students", singular: "Student", fieldLabel: "Class / Section" },
+    { key: "teachers", label: "Teachers", singular: "Teacher", fieldLabel: "Subject" },
+    { key: "staff", label: "Staff", singular: "Staff", fieldLabel: "Role" }
+  ];
+
+  var STATUS_META = {
+    present: { label: "Present", color: "#5C8A5C", bg: "#5C8A5C22" },
+    absent: { label: "Absent", color: "#C1584B", bg: "#C1584B22" },
+    leave: { label: "Leave", color: "#C99A3E", bg: "#C99A3E22" }
+  };
+
+  var DEFAULT_PIN = "1234";
+
+  function todayISO() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function formatDateHuman(iso) {
+    var d = new Date(iso + "T00:00:00");
+    return d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  }
+
+  function lsGet(key, fallback) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+  function lsSet(key, value) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function esc(str) {
+    var d = document.createElement("div");
+    d.textContent = str == null ? "" : String(str);
+    return d.innerHTML;
+  }
+
+  function uid() {
+    return Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+  }
+
+  // ---------------- state ----------------
+  var state = {
+    mode: "checkin", // checkin | pin | admin
+    pinInput: "",
+    pinError: "",
+    adminPin: lsGet("admin-pin", DEFAULT_PIN),
+    category: "students",
+    people: lsGet("people-directory", { students: [], teachers: [], staff: [] }),
+    attendance: lsGet("attendance-records", {}),
+    date: todayISO(),
+    error: null,
+    adminView: "mark",
+    newName: "",
+    newExtra: "",
+    checkinPersonId: null,
+    checkinDone: null,
+    settingsNewPin: ""
+  };
+
+  if (!lsGet("admin-pin", null)) {
+    lsSet("admin-pin", DEFAULT_PIN);
+  }
+
+  function catMeta() {
+    for (var i = 0; i < CATEGORIES.length; i++) if (CATEGORIES[i].key === state.category) return CATEGORIES[i];
+    return CATEGORIES[0];
+  }
+
+  function currentPeople() {
+    return state.people[state.category] || [];
+  }
+
+  function currentDayRecord() {
+    return (state.attendance[state.date] && state.attendance[state.date][state.category]) || {};
+  }
+
+  function savePeople(next) {
+    state.people = next;
+    if (!lsSet("people-directory", next)) state.error = "Could not save. Storage may be full.";
+  }
+
+  function saveAttendance(next) {
+    state.attendance = next;
+    if (!lsSet("attendance-records", next)) state.error = "Could not save. Storage may be full.";
+  }
+
+  function addPerson() {
+    var name = state.newName.trim();
+    if (!name) return;
+    var person = { id: uid(), name: name, extra: state.newExtra.trim() };
+    var next = Object.assign({}, state.people);
+    next[state.category] = currentPeople().concat([person]);
+    savePeople(next);
+    state.newName = "";
+    state.newExtra = "";
+    render();
+  }
+
+  function removePerson(id) {
+    var next = Object.assign({}, state.people);
+    next[state.category] = currentPeople().filter(function (p) { return p.id !== id; });
+    savePeople(next);
+    render();
+  }
+
+  function setStatusAdmin(personId, status) {
+    var dayRecord = state.attendance[state.date] || { students: {}, teachers: {}, staff: {} };
+    var catRecord = Object.assign({}, dayRecord[state.category] || {});
+    if (catRecord[personId] === status) delete catRecord[personId];
+    else catRecord[personId] = status;
+    var nextDay = Object.assign({}, dayRecord);
+    nextDay[state.category] = catRecord;
+    var next = Object.assign({}, state.attendance);
+    next[state.date] = nextDay;
+    saveAttendance(next);
+    render();
+  }
+
+  function submitCheckin(personId, cat, status) {
+    var today = todayISO();
+    var dayRecord = state.attendance[today] || { students: {}, teachers: {}, staff: {} };
+    var catRecord = Object.assign({}, dayRecord[cat] || {});
+    catRecord[personId] = status;
+    var nextDay = Object.assign({}, dayRecord);
+    nextDay[cat] = catRecord;
+    var next = Object.assign({}, state.attendance);
+    next[today] = nextDay;
+    saveAttendance(next);
+    var person = null;
+    var list = state.people[cat] || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === personId) person = list[i];
+    state.checkinDone = { name: person ? person.name : "", status: status };
+    state.checkinPersonId = null;
+    render();
+  }
+
+  function tryUnlock() {
+    if (state.pinInput === state.adminPin) {
+      state.mode = "admin";
+      state.pinInput = "";
+      state.pinError = "";
+    } else {
+      state.pinError = "Incorrect PIN";
+    }
+    render();
+  }
+
+  function changePin() {
+    var v = state.settingsNewPin;
+    if (!/^\d{4,8}$/.test(v)) return;
+    state.adminPin = v;
+    lsSet("admin-pin", v);
+    state.settingsNewPin = "";
+    state.pinSaved = true;
+    render();
+  }
+
+  // ---------------- render ----------------
+  var root = document.getElementById("root");
+
+  function render() {
+    var html = "";
+    if (state.mode === "checkin") html = renderCheckin();
+    else if (state.mode === "pin") html = renderPin();
+    else html = renderAdmin();
+
+    root.innerHTML = '<div class="wrap">' + html + "</div>";
+    attachEvents();
+  }
+
+  function headerHtml(showLock) {
+    var lock = showLock ? '<button class="lock-btn" id="lockBtn" title="Admin login">\uD83D\uDD12</button>' : "";
+    return (
+      '<div class="header-row">' +
+        '<div><div class="brand-label">School Register</div><div class="brand-title">Attendance</div></div>' +
+        lock +
+      "</div>"
+    );
+  }
+
+  function errorHtml() {
+    return state.error ? '<div class="error-banner">' + esc(state.error) + "</div>" : "";
+  }
+
+  function tabsHtml(activeCat, onCatId) {
+    var out = '<div class="tabs">';
+    CATEGORIES.forEach(function (c) {
+      var count = (state.people[c.key] || []).length;
+      out +=
+        '<button class="tab-btn' + (activeCat === c.key ? " active" : "") + '" data-cat="' + c.key + '" data-role="' + onCatId + '">' +
+        esc(c.label) + '<div class="tab-count">' + count + "</div></button>";
+    });
+    out += "</div>";
+    return out;
+  }
+
+  function renderCheckin() {
+    var cm = catMeta();
+    var people = currentPeople();
+    var out = headerHtml(true);
+    out += errorHtml();
+    out += '<div style="font-size:12px;color:#8B93A7;margin-bottom:14px;">' + esc(formatDateHuman(todayISO())) + " \u00B7 Select your name to mark your attendance</div>";
+    out += tabsHtml(state.category, "checkinCat");
+
+    if (state.checkinDone) {
+      var meta = STATUS_META[state.checkinDone.status];
+      out +=
+        '<div style="background:' + meta.bg + ";border:1px solid " + meta.color + '66;border-radius:10px;padding:14px;margin-bottom:14px;text-align:center;">' +
+        '<div style="font-size:14px;font-weight:700;color:' + meta.color + ';">' + esc(state.checkinDone.name) + " marked " + esc(meta.label) + "</div>" +
+        '<button class="link-btn" id="checkinAgainBtn" style="margin-top:8px;">Mark someone else</button>' +
+        "</div>";
+      return out;
+    }
+
+    if (people.length === 0) {
+      out += '<div class="empty">No ' + esc(cm.label.toLowerCase()) + " added yet. Ask your admin to add names first.</div>";
+      return out;
+    }
+
+    if (!state.checkinPersonId) {
+      out += '<div class="card">';
+      people.forEach(function (p) {
+        out +=
+          '<button class="list-item" data-person="' + esc(p.id) + '" data-role="pickPerson">' +
+          '<span><div class="row-name">' + esc(p.name) + "</div>" +
+          (p.extra ? '<div class="row-extra">' + esc(p.extra) + "</div>" : "") +
+          '</span><span style="color:#B8935A;font-size:18px;">\u203A</span></button>';
+      });
+      out += "</div>";
+    } else {
+      var person = null;
+      for (var i = 0; i < people.length; i++) if (people[i].id === state.checkinPersonId) person = people[i];
+      out += '<div class="checkin-card">';
+      out += '<div style="font-size:15px;font-weight:700;margin-bottom:16px;">' + esc(person ? person.name : "") + "</div>";
+      out += '<div style="display:flex;gap:10px;justify-content:center;margin-bottom:14px;">';
+      ["present", "absent", "leave"].forEach(function (s) {
+        var m = STATUS_META[s];
+        out +=
+          '<button class="status-choice" style="border:2px solid ' + m.color + ";color:" + m.color + ';" data-status="' + s + '" data-role="submitCheckin">' +
+          esc(m.label) + "</button>";
+      });
+      out += "</div>";
+      out += '<button class="link-btn" id="backCheckinBtn">Not you? Go back</button>';
+      out += "</div>";
+    }
+
+    return out;
+  }
+
+  function renderPin() {
+    var out = '<div style="padding-top:38px;">';
+    out += headerHtml(false);
+    out += '<div class="card-pad" style="text-align:center;margin-top:14px;">';
+    out += '<div style="font-size:14px;font-weight:700;margin-bottom:12px;">Admin PIN</div>';
+    out +=
+      '<input class="inputf" id="pinInputBox" type="password" inputmode="numeric" placeholder="\u2022\u2022\u2022\u2022" style="text-align:center;letter-spacing:0.3em;font-size:18px;margin-bottom:12px;" value="' +
+      esc(state.pinInput) + '" />';
+    if (state.pinError) out += '<div style="color:#C1584B;font-size:12px;margin-bottom:10px;">' + esc(state.pinError) + "</div>";
+    out += '<button class="primary-btn" id="unlockBtn" style="margin-bottom:8px;">Unlock</button>';
+    out += '<button class="link-btn" id="backCheckinFromPin" style="width:100%;">Back to check-in</button>';
+    out += "</div></div>";
+    return out;
+  }
+
+  function renderAdmin() {
+    var cm = catMeta();
+    var people = currentPeople();
+    var dayRecord = currentDayRecord();
+    var counts = { present: 0, absent: 0, leave: 0, unmarked: 0 };
+    people.forEach(function (p) {
+      var s = dayRecord[p.id];
+      if (s) counts[s]++; else counts.unmarked++;
+    });
+
+    var out = '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;">';
+    out += headerHtml(false);
+    out += '<button class="exit-btn" id="exitAdminBtn">Exit admin</button>';
+    out += "</div>";
+    out += errorHtml();
+    out += tabsHtml(state.category, "adminCat");
+
+    var views = [["mark", "Mark"], ["people", "Manage"], ["summary", "Summary"], ["settings", "Settings"]];
+    out += '<div class="subtabs">';
+    views.forEach(function (v) {
+      out += '<button class="subtab-btn' + (state.adminView === v[0] ? " active" : "") + '" data-view="' + v[0] + '" data-role="adminView">' + v[1] + "</button>";
+    });
+    out += "</div>";
+
+    if (state.adminView === "mark") {
+      out += dateBarHtml();
+      if (people.length === 0) {
+        out += '<div class="empty">No ' + esc(cm.label.toLowerCase()) + " added yet</div>";
+      } else {
+        out += '<div class="card">';
+        people.forEach(function (p) {
+          var status = dayRecord[p.id];
+          out += '<div class="row" style="border-left:3px solid #B8935A55;">';
+          out += '<div style="min-width:0;flex:1;"><div class="row-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(p.name) + "</div>";
+          if (p.extra) out += '<div class="row-extra">' + esc(p.extra) + "</div>";
+          out += "</div>";
+          out += '<div style="display:flex;gap:6px;margin-left:8px;">';
+          ["present", "absent", "leave"].forEach(function (s) {
+            var m = STATUS_META[s];
+            var active = status === s;
+            out +=
+              '<button class="status-btn" data-person="' + esc(p.id) + '" data-status="' + s + '" data-role="setStatus" title="' + m.label + '" style="border:2px solid ' + m.color + ";background:" +
+              (active ? m.color : "transparent") + ";color:" + (active ? "#1B2430" : m.color) + ';">' +
+              (s === "present" ? "P" : s === "absent" ? "A" : "L") + "</button>";
+          });
+          out += "</div></div>";
+        });
+        out += "</div>";
+      }
+    } else if (state.adminView === "people") {
+      out += '<div class="card-pad" style="margin-bottom:14px;">';
+      out += '<div style="font-size:13px;font-weight:700;margin-bottom:8px;">Add ' + esc(cm.singular) + "</div>";
+      out += '<input class="inputf" id="newNameInput" placeholder="Full name" value="' + esc(state.newName) + '" />';
+      out += '<input class="inputf" id="newExtraInput" placeholder="' + esc(cm.fieldLabel) + ' (optional)" value="' + esc(state.newExtra) + '" />';
+      out += '<button class="primary-btn" id="addPersonBtn"' + (state.newName.trim() ? "" : " disabled") + ">Add to " + esc(cm.label) + "</button>";
+      out += "</div>";
+      if (people.length === 0) {
+        out += '<div class="empty">No ' + esc(cm.label.toLowerCase()) + " added yet</div>";
+      } else {
+        out += '<div class="card">';
+        people.forEach(function (p) {
+          out += '<div class="row"><div><div class="row-name">' + esc(p.name) + "</div>";
+          if (p.extra) out += '<div class="row-extra">' + esc(p.extra) + "</div>";
+          out += '</div><button class="remove-btn" data-person="' + esc(p.id) + '" data-role="removePerson">Remove</button></div>';
+        });
+        out += "</div>";
+      }
+    } else if (state.adminView === "summary") {
+      out += dateBarHtml();
+      out += '<div class="summary-grid">';
+      out += summaryCardHtml("Present", counts.present, "#5C8A5C");
+      out += summaryCardHtml("Absent", counts.absent, "#C1584B");
+      out += summaryCardHtml("Leave", counts.leave, "#C99A3E");
+      out += summaryCardHtml("Unmarked", counts.unmarked, "#8B93A7");
+      out += "</div>";
+      out += '<div style="font-size:12px;color:#8B93A7;text-align:center;">' + esc(cm.label) + " \u00B7 " + people.length + " total</div>";
+    } else if (state.adminView === "settings") {
+      out += '<div class="card-pad">';
+      out += '<div style="font-size:13px;font-weight:700;margin-bottom:8px;">Change Admin PIN</div>';
+      out += '<div style="font-size:12px;color:#8B93A7;margin-bottom:10px;">4\u20138 digits. Anyone with this PIN can view all attendance.</div>';
+      out += '<input class="inputf" id="newPinInput" placeholder="New PIN" inputmode="numeric" value="' + esc(state.settingsNewPin) + '" />';
+      out += '<button class="primary-btn" id="savePinBtn">Save PIN</button>';
+      if (state.pinSaved) out += '<div style="color:#5C8A5C;font-size:12px;margin-top:8px;text-align:center;">PIN updated</div>';
+      out += "</div>";
+    }
+
+    return out;
+  }
+
+  function dateBarHtml() {
+    return (
+      '<div class="datebar"><input type="date" id="dateInput" value="' + esc(state.date) + '" /><span style="font-size:12px;color:#8B93A7;">' +
+      esc(formatDateHuman(state.date)) + "</span></div>"
+    );
+  }
+
+  function summaryCardHtml(label, value, color) {
+    return (
+      '<div class="summary-card" style="border:1px solid ' + color + '55;">' +
+      '<div class="summary-val" style="color:' + color + ';">' + value + "</div>" +
+      '<div class="summary-label">' + esc(label) + "</div></div>"
+    );
+  }
+
+  // ---------------- events ----------------
+  function attachEvents() {
+    var lockBtn = document.getElementById("lockBtn");
+    if (lockBtn) lockBtn.onclick = function () { state.mode = "pin"; render(); };
+
+    var checkinAgainBtn = document.getElementById("checkinAgainBtn");
+    if (checkinAgainBtn) checkinAgainBtn.onclick = function () { state.checkinDone = null; render(); };
+
+    var backCheckinBtn = document.getElementById("backCheckinBtn");
+    if (backCheckinBtn) backCheckinBtn.onclick = function () { state.checkinPersonId = null; render(); };
+
+    var pinBox = document.getElementById("pinInputBox");
+    if (pinBox) {
+      pinBox.oninput = function (e) { state.pinInput = e.target.value; };
+      pinBox.onkeydown = function (e) { if (e.key === "Enter") tryUnlock(); };
+      pinBox.focus();
+      pinBox.setSelectionRange(pinBox.value.length, pinBox.value.length);
+    }
+    var unlockBtn = document.getElementById("unlockBtn");
+    if (unlockBtn) unlockBtn.onclick = tryUnlock;
+
+    var backCheckinFromPin = document.getElementById("backCheckinFromPin");
+    if (backCheckinFromPin) backCheckinFromPin.onclick = function () { state.mode = "checkin"; state.pinInput = ""; state.pinError = ""; render(); };
+
+    var exitAdminBtn = document.getElementById("exitAdminBtn");
+    if (exitAdminBtn) exitAdminBtn.onclick = function () { state.mode = "checkin"; render(); };
+
+    document.querySelectorAll('[data-role="checkinCat"]').forEach(function (btn) {
+      btn.onclick = function () { state.category = btn.getAttribute("data-cat"); state.checkinPersonId = null; state.checkinDone = null; render(); };
+    });
+    document.querySelectorAll('[data-role="adminCat"]').forEach(function (btn) {
+      btn.onclick = function () { state.category = btn.getAttribute("data-cat"); render(); };
+    });
+    document.querySelectorAll('[data-role="adminView"]').forEach(function (btn) {
+      btn.onclick = function () { state.adminView = btn.getAttribute("data-view"); state.pinSaved = false; render(); };
+    });
+    document.querySelectorAll('[data-role="pickPerson"]').forEach(function (btn) {
+      btn.onclick = function () { state.checkinPersonId = btn.getAttribute("data-person"); render(); };
+    });
+    document.querySelectorAll('[data-role="submitCheckin"]').forEach(function (btn) {
+      btn.onclick = function () { submitCheckin(state.checkinPersonId, state.category, btn.getAttribute("data-status")); };
+    });
+    document.querySelectorAll('[data-role="setStatus"]').forEach(function (btn) {
+      btn.onclick = function () { setStatusAdmin(btn.getAttribute("data-person"), btn.getAttribute("data-status")); };
+    });
+    document.querySelectorAll('[data-role="removePerson"]').forEach(function (btn) {
+      btn.onclick = function () { removePerson(btn.getAttribute("data-person")); };
+    });
+
+    var dateInput = document.getElementById("dateInput");
+    if (dateInput) dateInput.onchange = function (e) { state.date = e.target.value; render(); };
+
+    var newNameInput = document.getElementById("newNameInput");
+    if (newNameInput) {
+      newNameInput.oninput = function (e) { state.newName = e.target.value; syncAddButton(); };
+      newNameInput.focus();
+      newNameInput.setSelectionRange(newNameInput.value.length, newNameInput.value.length);
+    }
+    var newExtraInput = document.getElementById("newExtraInput");
+    if (newExtraInput) newExtraInput.oninput = function (e) { state.newExtra = e.target.value; };
+    var addPersonBtn = document.getElementById("addPersonBtn");
+    if (addPersonBtn) addPersonBtn.onclick = addPerson;
+
+    var newPinInput = document.getElementById("newPinInput");
+    if (newPinInput) newPinInput.oninput = function (e) { state.settingsNewPin = e.target.value.replace(/\D/g, ""); state.pinSaved = false; };
+    var savePinBtn = document.getElementById("savePinBtn");
+    if (savePinBtn) savePinBtn.onclick = changePin;
+  }
+
+  function syncAddButton() {
+    var btn = document.getElementById("addPersonBtn");
+    if (btn) btn.disabled = !state.newName.trim();
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
